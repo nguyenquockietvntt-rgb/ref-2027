@@ -1,0 +1,112 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-navy: #002b63;
+  --color-navy-deep: #001a3d;
+  --color-deep-blue: #004a98;
+  --color-tech-blue: #0077ce;
+  --color-cyan-accent: #00c8f0;
+  --color-emerald: #00865e;
+  --color-fresh-green: #63c947;
+  --color-gold: #c99a42;
+  --color-gold-light: #e7cb8f;
+  --color-light-bg: #f3f8fc;
+  --color-surface: #ffffff;
+  --color-ink: #0a203d;
+  --color-ink-muted: #4b5e76;
+  --color-border-soft: #d9e5f1;
+
+  --font-sans: var(--font-be-vietnam-pro), var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-manrope), var(--font-be-vietnam-pro), system-ui, sans-serif;
+}
+
+:root {
+  --bg-page: #f3f8fc;
+  --bg-surface: #ffffff;
+  --navy: #002b63;
+  --navy-deep: #001a3d;
+  --deep-blue: #004a98;
+  --tech-blue: #0077ce;
+  --cyan: #00c8f0;
+  --emerald: #00865e;
+  --fresh-green: #63c947;
+  --gold: #c99a42;
+  --ink: #0a203d;
+  --ink-muted: #4b5e76;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 84px;
+}
+
+body {
+  background-color: var(--bg-surface);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+/* Subtle bronze drum radial motif for dark prestigious sections */
+.bg-bronze-drum {
+  background-color: #002b63;
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(201, 154, 66, 0.22) 0%, transparent 45%),
+    repeating-radial-gradient(
+      circle at 50% 0%,
+      rgba(201, 154, 66, 0.08) 0px,
+      rgba(201, 154, 66, 0.08) 1px,
+      transparent 1px,
+      transparent 34px
+    );
+}
+
+/* Delicate glass effect reserved strictly for sticky header and hero overlay pills */
+.glass-header {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Clean custom scrollbars for horizontal tabs */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Print optimization for tickets, badges, agenda, and delegate list */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .print-break-inside-avoid {
+    break-inside: avoid;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
