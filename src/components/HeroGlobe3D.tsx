@@ -164,8 +164,13 @@ export function HeroGlobe3D({ imageUrl }: { imageUrl: string }) {
       window.addEventListener("resize", onResize);
 
       let t = 0;
+      let readyNotified = false;
       const animate = () => {
         if (disposed || !renderer) return;
+        if (!readyNotified) {
+          readyNotified = true;
+          setWebglReady(true);
+        }
         if (!prefersReduced) {
           t += 0.008;
           wireSphere.rotation.y += 0.0022;
@@ -180,8 +185,7 @@ export function HeroGlobe3D({ imageUrl }: { imageUrl: string }) {
         renderer.render(scene, camera);
         rafId = requestAnimationFrame(animate);
       };
-      animate();
-      setWebglReady(true);
+      rafId = requestAnimationFrame(animate);
 
       return () => {
         disposed = true;
@@ -203,7 +207,7 @@ export function HeroGlobe3D({ imageUrl }: { imageUrl: string }) {
         canvas.remove();
       };
     } catch {
-      setWebglReady(false);
+      // Initial webglReady state is already false; silently keep static artwork fallback.
     }
   }, []);
 

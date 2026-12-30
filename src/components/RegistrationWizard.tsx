@@ -82,23 +82,33 @@ export function RegistrationWizard({
   });
 
   useEffect(() => {
-    // Capture UTM params cleanly
-    if (typeof window !== "undefined") {
+    let active = true;
+    queueMicrotask(() => {
+      if (!active || typeof window === "undefined") return;
       const sp = new URLSearchParams(window.location.search);
-      setForm((prev) => ({
-        ...prev,
-        utmSource: sp.get("utm_source") || prev.utmSource,
-        utmMedium: sp.get("utm_medium") || prev.utmMedium,
-        utmCampaign: sp.get("utm_campaign") || prev.utmCampaign,
-      }));
-    }
+      const utmSource = sp.get("utm_source");
+      const utmMedium = sp.get("utm_medium");
+      const utmCampaign = sp.get("utm_campaign");
+      if (utmSource || utmMedium || utmCampaign) {
+        setForm((prev) => ({
+          ...prev,
+          utmSource: utmSource || prev.utmSource,
+          utmMedium: utmMedium || prev.utmMedium,
+          utmCampaign: utmCampaign || prev.utmCampaign,
+        }));
+      }
+    });
     fetch("/api/capacity")
       .then((r) => r.json())
       .then((d) => {
+        if (!active) return;
         if (d.capacity) setCapacity(d.capacity);
         if (typeof d.registrationOpen === "boolean") setIsOpen(d.registrationOpen);
       })
       .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, []);
 
   const toggleAttendance = (key: AttendanceKey) => {

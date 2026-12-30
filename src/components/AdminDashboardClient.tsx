@@ -144,7 +144,10 @@ export function AdminDashboardClient({
   }, [router]);
 
   useEffect(() => {
-    loadAll();
+    const id = requestAnimationFrame(() => {
+      void loadAll();
+    });
+    return () => cancelAnimationFrame(id);
   }, [loadAll]);
 
   const filteredRegs = useMemo(() => {
@@ -475,20 +478,52 @@ export function AdminDashboardClient({
                   </Select>
 
                   <div className="flex flex-wrap gap-2">
-                    <a
-                      href="/api/registrations/export?format=xlsx"
-                      className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[#D9E5F1] bg-[#F3F8FC] px-3.5 text-xs font-bold text-[#002B63] hover:bg-[#E1EEF9]"
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void (async () => {
+                          const res = await fetch("/api/registrations/export?format=xlsx");
+                          if (!res.ok) {
+                            notify("Không thể xuất tệp Excel.");
+                            return;
+                          }
+                          const blob = await res.blob();
+                          const url = URL.createObjectURL(blob);
+                          const a = document.createElement("a");
+                          a.href = url;
+                          a.download = "REF2027-dai-bieu.xlsx";
+                          a.click();
+                          setTimeout(() => URL.revokeObjectURL(url), 1000);
+                        })();
+                      }}
+                      className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[#D9E5F1] bg-[#F3F8FC] px-3.5 text-xs font-bold text-[#002B63] hover:bg-[#E1EEF9] cursor-pointer"
                     >
                       <FileSpreadsheet className="h-3.5 w-3.5 text-[#00865E]" />
                       Excel
-                    </a>
-                    <a
-                      href="/api/registrations/export?format=csv"
-                      className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[#D9E5F1] bg-[#F3F8FC] px-3.5 text-xs font-bold text-[#002B63] hover:bg-[#E1EEF9]"
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void (async () => {
+                          const res = await fetch("/api/registrations/export?format=csv");
+                          if (!res.ok) {
+                            notify("Không thể xuất tệp CSV.");
+                            return;
+                          }
+                          const blob = await res.blob();
+                          const url = URL.createObjectURL(blob);
+                          const a = document.createElement("a");
+                          a.href = url;
+                          a.download = "REF2027-dai-bieu.csv";
+                          a.click();
+                          setTimeout(() => URL.revokeObjectURL(url), 1000);
+                        })();
+                      }}
+                      className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[#D9E5F1] bg-[#F3F8FC] px-3.5 text-xs font-bold text-[#002B63] hover:bg-[#E1EEF9] cursor-pointer"
                     >
                       <Download className="h-3.5 w-3.5" />
                       CSV
-                    </a>
+                    </button>
                     <input
                       ref={importInputRef}
                       type="file"

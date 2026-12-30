@@ -34,10 +34,17 @@ export default function ConfirmationPage() {
   const [data, setData] = useState<ConfirmPayload | null>(null);
 
   useEffect(() => {
-    try {
-      const raw = sessionStorage.getItem(`ref2027_confirm_${code}`);
-      if (raw) setData(JSON.parse(raw));
-    } catch {}
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      try {
+        const raw = sessionStorage.getItem(`ref2027_confirm_${code}`);
+        if (raw) setData(JSON.parse(raw));
+      } catch {}
+    });
+    return () => {
+      active = false;
+    };
   }, [code]);
 
   const status = data?.registration.status || "pending";

@@ -72,9 +72,29 @@ function LookupFormInner() {
   useEffect(() => {
     const qc = sp.get("code");
     const qe = sp.get("email");
-    if (qc && qe) {
-      runLookup(qc, qe);
-    }
+    if (!qc || !qe) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/lookup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code: qc, email: qe }),
+        });
+        const data = await res.json();
+        if (cancelled) return;
+        if (!res.ok) {
+          setError(data.error || "Không tìm thấy hồ sơ.");
+        } else {
+          setResult(data.registration);
+        }
+      } catch {
+        if (!cancelled) setError("Lỗi kết nối máy chủ.");
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [sp]);
 
   const statusVariant =

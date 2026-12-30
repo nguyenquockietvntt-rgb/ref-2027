@@ -37,7 +37,6 @@ import {
   Sparkles,
   UserRound,
   Users,
-  X,
 } from "lucide-react";
 import type {
   HonorItem,
